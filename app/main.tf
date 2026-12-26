@@ -6,7 +6,7 @@ locals {
 }
 
 resource "aws_ssm_parameter" "app" {
-  name  = "/shipmate-example/${var.env}/tfvars/app"
-  type  = "String"
+  name  = "/shipmate-example/${var.env}/tfvars/App"
+  type = "String"
   value = "replicas = ${local.replicas[var.env]}"
 }
