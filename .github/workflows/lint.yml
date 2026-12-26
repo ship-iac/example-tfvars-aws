@@ -44,3 +44,33 @@ jobs:
           git ls-files '*.tf' '*.tf.json' '*.tofu' '*.tofu.json' |
             jq -Rn '{files: [inputs]}' |
             opa eval --fail-defined --format pretty --stdin-input --data policy 'data.files.deny[_]'
+      - name: Planned resources
+        if: ${{ !cancelled() }}
+        env:
+          # The plans only add resources, so the provider never calls AWS.
+          AWS_ACCESS_KEY_ID: unused
+          AWS_SECRET_ACCESS_KEY: unused
+          TF_IN_AUTOMATION: "true"
+          TF_PLUGIN_CACHE_DIR: ${{ runner.temp }}/providers
+        run: |
+          mkdir "$TF_PLUGIN_CACHE_DIR"
+          cat > "$RUNNER_TEMP/ci_override.tf" <<'EOF'
+          terraform {
+            backend "local" {}
+          }
+          provider "aws" {
+            skip_credentials_validation = true
+            skip_metadata_api_check     = true
+            skip_requesting_account_id  = true
+          }
+          EOF
+          for main in $(git ls-files '*/main.tf'); do
+            component=${main%/main.tf}
+            cp "$RUNNER_TEMP/ci_override.tf" "$component/"
+            tofu -chdir="$component" init -input=false -lockfile=readonly >&2
+            for env in dev prod; do
+              TF_VAR_env=$env tofu -chdir="$component" plan -input=false -out=lint.otplan >&2
+              tofu -chdir="$component" show -json lint.otplan | jq --arg cell "$env/$component" '{($cell): .}'
+            done
+          done | jq -s '{plans: add}' |
+            opa eval --fail-defined --format pretty --stdin-input --data policy 'data.resources.deny[_]'
