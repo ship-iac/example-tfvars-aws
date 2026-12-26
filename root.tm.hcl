@@ -3,7 +3,7 @@ generate_hcl "backend.tf" {
   content {
     terraform {
       backend "s3" {
-        bucket       = "shipmate-example-${var.env}-state-981781037707"
+        bucket       = "shipmate-example-prod-state-981781037707"
         encrypt      = true
         key          = "tfvars${terramate.stack.path.absolute}/terraform.tfstate"
         region       = "eu-west-1"
