@@ -31,7 +31,7 @@ policy/                       naming rules that lint checks
 
 This separates the roles, not people. A component's tags choose its environments, so whoever can push a branch can run code with the plan role of either one.
 
-shipmate's [`docs/aws.md`](https://github.com/ship-iac/shipmate/blob/main/docs/aws.md) explains an S3 backend, the roles and the login. Its own example uses one bucket and a separate state role. Here each environment has its own bucket, and the plan and apply roles reach it directly.
+shipmate's [`docs/aws.md`](https://github.com/ship-iac/shipmate/blob/main/docs/aws.md) explains the S3 backend, the roles and the login, with this sample as its example.
 
 ## Do not copy
 
