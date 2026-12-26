@@ -1,0 +1,30 @@
+# One directory per component runs once per environment. `TF_VAR_env` tells the runs apart:
+# it picks the state bucket, the parameter path and the environment's own values.
+layout: tf_vars
+
+# Each environment has its own roles. They reach only its own state and parameter values.
+identities:
+  dev:
+    aws:
+      region: eu-west-1
+      plan: arn:aws:iam::981781037707:role/shipmate-example-dev-plan
+      apply: arn:aws:iam::981781037707:role/shipmate-example-dev-apply
+  prod:
+    aws:
+      region: eu-west-1
+      plan: arn:aws:iam::981781037707:role/shipmate-example-prod-plan
+      apply: arn:aws:iam::981781037707:role/shipmate-example-prod-apply
+
+environments:
+  dev:
+    identity: dev
+    vars: {TF_VAR_env: dev}
+
+  # A bare `shipmate apply` finishes dev before it starts prod.
+  prod:
+    identity: prod
+    vars: {TF_VAR_env: prod}
+    needs: [dev]
+
+# Adds the shipmate commands to plan comments.
+command_hints: true
