@@ -7,14 +7,13 @@ permissions: {}
 jobs:
   drift:
     name: sweep
-    uses: ship-iac/shipmate/.github/workflows/drift.yml@f9ef7fe51c32c6528bc98a2e1a57155aaf412184 # v0.71.1
+    uses: ship-iac/shipmate/.github/workflows/drift.yml@128157194b6f1e2786c706f39720ec60e92570dd # v0.72.0
     permissions:
       contents: read
       id-token: write
       actions: read
     secrets:
       SHIPMATE_APP_PRIVATE_KEY: ${{ secrets.SHIPMATE_APP_PRIVATE_KEY }}
-      SHIPMATE_ENCRYPTION_KEY: ${{ secrets.SHIPMATE_ENCRYPTION_KEY }}
       SHIPMATE_SECRETS: ${{ secrets.SHIPMATE_SECRETS }}
     with:
       runs_on: ubuntu-26.04-arm
