@@ -1,9 +1,9 @@
-# One state bucket per environment, from one block: OpenTofu reads var.env before it opens the backend.
+# One state bucket per environment, from one block: OpenTofu reads the variables before it opens the backend.
 generate_hcl "backend.tf" {
   content {
     terraform {
       backend "s3" {
-        bucket       = "shipmate-example-${var.env}-state-981781037707"
+        bucket       = "shipmate-example-${var.env}-state-${var.account_id}"
         encrypt      = true
         key          = "tfvars${terramate.stack.path.absolute}/terraform.tfstate"
         region       = "eu-west-1"
