@@ -37,7 +37,7 @@ shipmate's [`docs/aws.md`](https://github.com/ship-iac/shipmate/blob/main/docs/a
 
 [`.github/shipmate-config.yml`](.github/shipmate-config.yml) reads the account id from the repository variable `AWS_ACCOUNT_ID` and passes it to the components as `TF_VAR_account_id`. When it is missing, every run stops.
 
-- A change to it takes effect on the next run, without a pull request. The id names the state buckets: with another one, every component starts from an empty state and plans to create what already exists. Move the state first, and then plan each open pull request again.
+- Set it once. It chooses the account the roles belong to and names the state buckets: with another id shipmate no longer manages what exists. A change takes effect on the next run, without a pull request.
 - The id is not secret: Actions logs and plan comments can show it.
 
 ## Do not copy
