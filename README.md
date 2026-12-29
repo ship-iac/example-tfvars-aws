@@ -16,7 +16,7 @@ policy/                       naming rules that lint checks
 
 ## One configuration, separate state
 
-[`.github/shipmate-config.yml`](.github/shipmate-config.yml) sets `TF_VAR_env` for each environment. Everything else follows from it:
+[`.github/shipmate-config.yml`](.github/shipmate-config.yml) sets `TF_VAR_env` for each environment. With the account id it names the state bucket, and the identity beside it names the roles:
 
 | | `dev` | `prod` |
 | --- | --- | --- |
@@ -33,6 +33,13 @@ This separates the roles, not people. A component's tags choose its environments
 
 shipmate's [`docs/aws.md`](https://github.com/ship-iac/shipmate/blob/main/docs/aws.md) explains the S3 backend, the roles and the login, with this sample as its example.
 
+## GitHub variables
+
+[`.github/shipmate-config.yml`](.github/shipmate-config.yml) reads the account id from the repository variable `AWS_ACCOUNT_ID` and passes it to the components as `TF_VAR_account_id`. When it is missing, every run stops.
+
+- A change to it takes effect on the next run, without a pull request. Plan each open pull request again after it.
+- The id is not secret: Actions logs and plan comments can show it.
+
 ## Do not copy
 
 - **No required review.** One person maintains this sample. Require an approval in the branch rules: `shipmate apply` then refuses until the pull request has one.
@@ -44,7 +51,11 @@ shipmate's [`docs/aws.md`](https://github.com/ship-iac/shipmate/blob/main/docs/a
 3. When the plans look right and `lint` is green, comment `shipmate apply`. `dev` finishes before `prod` starts.
 4. Merge when `shipmate / gate` is green too.
 
-A new component or environment also needs its entry in [`policy/resources.rego`](policy/resources.rego), and a new environment its name in the plan loop of [`.github/workflows/lint.yml`](.github/workflows/lint.yml).
+A new component declares `env` and `account_id`, and needs its entries in [`policy/resources.rego`](policy/resources.rego). For a new environment:
+
+1. Create its state bucket, roles and GitHub Environments.
+2. Merge its entry in `.github/shipmate-config.yml` on its own, because shipmate reads that file from the default branch. Give it the same `TF_VAR_account_id` as `dev`.
+3. In one pull request, add its `env/` tag and values to each component, its name to the plan loop of [`.github/workflows/lint.yml`](.github/workflows/lint.yml), and its entries to `policy/resources.rego`.
 
 ## Lint
 
