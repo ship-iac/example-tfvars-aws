@@ -3,27 +3,34 @@
 layout: tf_vars
 
 # Each environment has its own roles. They reach only its own state and parameter values.
+# The account id is a repository variable, read with `{vars: NAME}`.
 identities:
   dev:
     aws:
+      account: {vars: AWS_ACCOUNT_ID}
       region: eu-west-1
-      plan: arn:aws:iam::981781037707:role/shipmate-example-dev-plan
-      apply: arn:aws:iam::981781037707:role/shipmate-example-dev-apply
+      plan: shipmate-example-dev-plan
+      apply: shipmate-example-dev-apply
   prod:
     aws:
+      account: {vars: AWS_ACCOUNT_ID}
       region: eu-west-1
-      plan: arn:aws:iam::981781037707:role/shipmate-example-prod-plan
-      apply: arn:aws:iam::981781037707:role/shipmate-example-prod-apply
+      plan: shipmate-example-prod-plan
+      apply: shipmate-example-prod-apply
 
 environments:
   dev:
     identity: dev
-    vars: {TF_VAR_env: dev}
+    vars:
+      TF_VAR_env: dev
+      TF_VAR_account_id: {vars: AWS_ACCOUNT_ID}
 
   # A bare `shipmate apply` finishes dev before it starts prod.
   prod:
     identity: prod
-    vars: {TF_VAR_env: prod}
+    vars:
+      TF_VAR_env: prod
+      TF_VAR_account_id: {vars: AWS_ACCOUNT_ID}
     needs: [dev]
 
 # Adds the shipmate commands to plan comments.
