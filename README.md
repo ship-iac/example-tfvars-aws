@@ -24,7 +24,7 @@ policy/                       naming rules that lint checks
 | Parameters | `/shipmate-example/dev/tfvars/` | `/shipmate-example/prod/tfvars/` |
 | Roles | `shipmate-example-dev-plan`, `shipmate-example-dev-apply` | `shipmate-example-prod-plan`, `shipmate-example-prod-apply` |
 
-- `backend.tf` names the bucket as `shipmate-example-${var.env}-state-…`. OpenTofu reads the variable before it opens the backend, so one file serves both environments.
+- `backend.tf` names the bucket as `shipmate-example-${var.env}-state-${var.account_id}`. OpenTofu reads both variables before it opens the backend, so one file serves both environments.
 - Of these buckets and parameters, each role reaches only those of its own environment. The names alone separate nothing.
 - A plan role only reads. An apply role also writes. Every role can list the names of all parameters in the account, not their values.
 - Values that differ per environment, such as `cidr`, are in `main.tf`. A pull request that changes one shows its plan. A value in `shipmate-config.yml` is read from the default branch, so the pull request that changes it plans nothing.
@@ -37,7 +37,7 @@ shipmate's [`docs/aws.md`](https://github.com/ship-iac/shipmate/blob/main/docs/a
 
 [`.github/shipmate-config.yml`](.github/shipmate-config.yml) reads the account id from the repository variable `AWS_ACCOUNT_ID` and passes it to the components as `TF_VAR_account_id`. When it is missing, every run stops.
 
-- A change to it takes effect on the next run, without a pull request. Plan each open pull request again after it.
+- A change to it takes effect on the next run, without a pull request. The id names the state buckets: with another one, every component starts from an empty state and plans to create what already exists. Move the state first, and then plan each open pull request again.
 - The id is not secret: Actions logs and plan comments can show it.
 
 ## Do not copy
@@ -54,7 +54,7 @@ shipmate's [`docs/aws.md`](https://github.com/ship-iac/shipmate/blob/main/docs/a
 A new component declares `env` and `account_id`, and needs its entries in [`policy/resources.rego`](policy/resources.rego). For a new environment:
 
 1. Create its state bucket, roles and GitHub Environments.
-2. Merge its entry in `.github/shipmate-config.yml` on its own, because shipmate reads that file from the default branch. Give it the same `TF_VAR_account_id` as `dev`.
+2. Merge its entries under `identities` and `environments` in `.github/shipmate-config.yml` on their own, because shipmate reads that file from the default branch. Give the environment the same `TF_VAR_account_id` as `dev`.
 3. In one pull request, add its `env/` tag and values to each component, its name to the plan loop of [`.github/workflows/lint.yml`](.github/workflows/lint.yml), and its entries to `policy/resources.rego`.
 
 ## Lint
