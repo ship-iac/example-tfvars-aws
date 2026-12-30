@@ -22,7 +22,7 @@ permissions: {}
 jobs:
   # Load-bearing id: every engine check name starts with it (`shipmate / plan / <env> / <stack>`).
   shipmate:
-    uses: ship-iac/shipmate/.github/workflows/entry.yml@7e72b9a479d27472e4bd9b2b9471a2d113423126 # v0.74.1
+    uses: ship-iac/shipmate/.github/workflows/entry.yml@ffa78a909667effb046f36d4a6a9d2dbe0f835b6 # v0.74.2
     # Required: every engine job is capped by these; fewer kills the run with no log.
     permissions: { contents: read, checks: read, actions: read, issues: write, pull-requests: write, id-token: write }
     secrets:
